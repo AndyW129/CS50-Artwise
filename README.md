@@ -19,7 +19,7 @@ https://www.youtube.com/watch?v=CLMbwvWnzE8
 - Modern **desktop** browser with JavaScript enabled and a stable internet connection for Bootstrap, map tiles, location search, and external image links. (Mobile is technically supported but desktop will provide the intended experience)
 
 ## Setup
-1. Install the src zip and unzip the folder on your local machine.
+1. Install the src zip and unzip the folder on your local machine. You can run the project on cs50.dev, however the project has not been thoroughly tested in this environment. For the best results run the project locally on your computer.
 2. `cd` to the project folder if you aren't already there
 3. Install Python dependencies: `python3 -m pip install -r requirements.txt`
 
