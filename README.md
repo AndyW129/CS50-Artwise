@@ -19,8 +19,9 @@ https://www.youtube.com/watch?v=CLMbwvWnzE8
 - Modern **desktop** browser with JavaScript enabled and a stable internet connection for Bootstrap, map tiles, location search, and external image links. (Mobile is technically supported but desktop will provide the intended experience)
 
 ## Setup
-1. `cd` to the project folder if you aren't already there
-2. Install Python dependencies: `python3 -m pip install -r requirements.txt`
+1. Install the src zip and unzip the folder on your local machine.
+2. `cd` to the project folder if you aren't already there
+3. Install Python dependencies: `python3 -m pip install -r requirements.txt`
 
 ## Configuration
 Everything in this project should be pre-configured/set-up. The app contacts APIs, however these APIs do not include API keys. As long as `database.db` is already in the project folder, you are good to go.
