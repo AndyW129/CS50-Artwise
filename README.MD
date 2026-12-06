@@ -1,77 +1,61 @@
 # Artwise
 
-*CS50 Final Project*\
+CS50 Final Project
 **By Andy Wang**
 
 ## Overview
-
 Artwise is a study/trivia app designed for art history enthusiasts. You can create your own set of cards or choose from a library of pre-created ones. You can test your knowledge on a given set with three quiz modes: flashcards, map, and match.
 
 What makes Artwise different from a traditional flashcard app like Quizlet or Anki is that it is purpose built for art.
 Instead of cards with freeform text on either side, Artwise sets consist of artworks with concrete identifiers such as a name, date, location, an image, etc. The benefit of this is that you can study artworks different ways such as putting a name to an image or a date to a name.
 
 ## Video
-
-*Coming Soon...*
+https://www.youtube.com/watch?v=CLMbwvWnzE8
 
 ## Requirements
-
 - Python 3.13 and pip
 - Python dependencies (see `requirements.txt`)
 - SQLite database. Keep the included `database.db` file, it is already configured and is needed for the project to run.
 - Modern **desktop** browser with JavaScript enabled and a stable internet connection for Bootstrap, map tiles, location search, and external image links. (Mobile is technically supported but desktop will provide the intended experience)
 
 ## Setup
-
 1. `cd` to the project folder if you aren't already there
 2. Install python dependencies: run `python3 -m pip install -r requirements.txt`
 
 ## Configuration
-
 Everything in this project should be pre-configured/set-up. The app contacts APIs, however these APIs do not include API keys. As long as `database.db` is already in the project folder, you are good to go.
 
 ## Running
-
 1. Make sure everything is properly setup (see Setup)
 2. Start the application with `python3 -m flask --app app run --port 9700` then open the URL that appears or navigate to <http://127.0.0.1:9700>. You should be taken to the homepage of the website that says "Welcome to Artwise"
 
 ## Using
-
 Artwise is meant to be intuitive and user-friendly. Below is a walkthrough of its core features.
 
 ### Homepage
-
 Click the Artwise branding in the top-left corner of the page to get to the homepage. The homepage contains some sets to get you started. On a production app these sets would be specially curated, high quality sets.
 
 ### Community Sets
-
-Allows you to browse all publically created sets created by anyone. The quality of these sets would not be guarenteed, unlike the homepage sets.
+Allows you to browse all publically created sets created by anyone. The quality of these sets would not be guaranteed, unlike the homepage sets.
 
 ### Profile Pages
-
 You can click a user's name to get to their profile. Here you can see a list of all their public sets and their join date.
 
 ### My Sets (Must be logged in)
-
 View a list of sets you have created and change their visibilities or delete them
 
 ### Create Sets (Must be logged in)
-
 Allows you to create a new set. A set must have a valid name and at least one card. Draft progress is saved to your local browser so you can come back to a draft later.
 
-You can also import a set using JSON, which you can retrieve from any set page with the export button.
-
-If you are using an image link for a work image make sure the link is a valid image, not merely a webpage containing an image. (ex: https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/330px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail)
-
-The location uses a geocoding API to allow you to search places (try Paris, or Harvard) and will autofill those coordinates for you. The API does have strict limits, so location autofill is not guarenteed to always work.
-
-The artist, material, and culture field will autosuggest queries based on what you type.
+**Additional notes**
+- If you are using an image link for a work image make sure the link is a valid image, not merely a webpage containing an image. (example: https://i.imgur.com/hEFcNDm.jpeg)
+- The location uses a geocoding API to allow you to search places (try Paris, or Harvard) and will autofill those coordinates for you. The API does have strict limits, so location autofill is not guarenteed to always work.
+- The artist, material, and culture field will autosuggest queries based on what you type.
 
 ### Importing/Exporting Sets
-
 Sets can be exported from any set page and imported into the set creation editor.
 
-The format for importing is a list of JSON arrays as followed:
+The format for importing is a list of JSON objects as followed:
 
 ```json
 [
@@ -104,14 +88,10 @@ The format for importing is a list of JSON arrays as followed:
 
 ### Quiz Modes
 
-Artwise offers three distinct quiz modes
-
 #### Flashcards
-
 Custom flashcards which allow you to curate the exact content you want to appear on the front and back.
 
-For example you could study
-
+For example you could study:
 - Image to name
 - Name to date
 - Image to name and artist
@@ -119,15 +99,12 @@ For example you could study
 - *And any other combination...*
 
 #### Map
-
 If a set has sufficient geodata in its cards you can quiz yourself on geography. This mode will ask you to select each artwork on a map, given a set of points.
 
 #### Match
-
 Match allows you to practice visual recall by matching work images to their names.
 
 ### Login / Register
-
 Self-explanatory, allows you to login to your account or register one if you don't have one.
 Registering requires an email, however, you can put whatever you want in that field for now (ex: abc@foo.bar)
 Login supports both username/email.
@@ -135,11 +112,9 @@ Login supports both username/email.
 ## Troubleshooting
 
 ### Images not loading
-
 Images that are uploaded directly to the server are guarenteed (hopefully) to load. If an image is not loading it is likely an error with an externally hosted image source. The pre-existing sets all use externally loaded images that should load on a stable connection. If images in these sets aren't loading turn off your VPN if you have one active.
 
 Match mode for sets can also take a while to load if all their cards use external image links, since the client has to load all those external images before the game starts.
 
 ### Location suggestions do not work in set creation
-
 You are likely being rate limited. The app uses a free, keyless API which has strict limits. Suggestions will work on their own again after a while.
