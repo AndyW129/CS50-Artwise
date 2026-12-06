@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Artwise | {{ user.username }}
+{% endblock %}
+
+{% block main_class %}container py-4 py-md-5{% endblock %}
+
+{% block styles %}
+{% endblock %}
+
+{% block main %}
+<h1 class="d-flex align-items-center gap-3">
+    {{ user.username }}
+    {% if role %}
+    <span class="badge rounded-pill bg-danger fs-5">
+        {{ role | capitalize }}
+    </span>
+    {% else %}
+    <span class="badge rounded-pill bg-secondary fs-5">
+        Artwise User
+    </span>
+    {% endif %}
+</h1>
+<p class="text-body-secondary">User since {{ user.created_at | format_timestamp}}</p>
+
+<h2 class="text-start mb-4">Public Sets<span class="small text-muted"> ({{ sets|length }})</span></h2>
+{% set gallery_empty_state %}
+<h2 class="h5">No public sets</h2>
+<p class="mb-0 text-body-secondary">{{ user.username }} does not have any public sets.</p>
+{% endset %}
+{% with show_gallery_author=false %}
+{% include "flashcards/set_gallery.html" %}
+{% endwith %}
+{% endblock %}

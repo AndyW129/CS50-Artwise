@@ -1,0 +1,79 @@
+{% extends "layout.html" %}
+{% from "flashcards/confirmation_dialog.html" import confirmation_dialog %}
+
+{% block title %}
+Artwise | My Sets
+{% endblock %}
+
+{% block main %}
+<h1 class="mb-4">My Sets</h1>
+{% if sets %}
+<ul class="list-group mx-auto text-start" style="max-width: 40rem">
+    {% for set in sets %}
+    <li class="list-group-item d-flex overflow-hidden p-0">
+        {% if set.image_card_id is not none %}
+        <div class="position-relative flex-shrink-0" style="width: 5rem">
+            <img class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover px-1 py-1"
+                src="{{ url_for('card_image', set_id=set.id, card_id=set.image_card_id) if set.has_upload else set.image_url }}"
+                alt="thumbnail" loading="lazy" referrerpolicy="no-referrer">
+        </div>
+        {% endif %}
+
+        <div class="flex-grow-1 p-3" style="min-width: 0">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                <h2 class="h5 text-break mb-0">
+                    <a href="{{ url_for('view_set', set_id=set.id) }}">{{ set.title }}</a>
+                </h2>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
+                    <form action="{{ url_for('update_set_privacy') }}" method="post">
+                        <input type="hidden" name="set_id" value="{{ set.id }}">
+                        <select name="visibility" class="form-select form-select-sm"
+                            aria-label="Visibility for {{ set.title }}" onchange="this.form.requestSubmit()">
+                            <option value="public" {% if set.visibility=='public' %}selected{% endif %}>Public</option>
+                            <option value="private" {% if set.visibility=='private' %}selected{% endif %}>Private
+                            </option>
+                        </select>
+                    </form>
+
+                    {% set delete_dialog_id = 'delete-set-dialog-' ~ set.id %}
+                    <button type="button" class="btn btn-sm btn-danger" data-delete-dialog="{{ delete_dialog_id }}"
+                        aria-haspopup="dialog" aria-controls="{{ delete_dialog_id }}"><i
+                            class="bi bi-trash"></i></button>
+                    {% call confirmation_dialog(delete_dialog_id, 'Delete set?',
+                    '“' ~ set.title ~ '” and all its flashcards will be permanently deleted.', 'Delete Set',
+                    action=url_for('delete_set')) %}
+                    <input type="hidden" name="set_id" value="{{ set.id }}">
+                    {% endcall %}
+                </div>
+            </div>
+
+            {% if set.description %}
+            <p class="small text-body-secondary text-break mb-2" style="text-wrap: pretty">
+                {{ set.description }}
+            </p>
+            {% endif %}
+
+            <p class="small text-body-secondary mb-0">
+                {{ set.card_count }} {{ 'flashcard' if set.card_count == 1 else 'flashcards' }}
+            </p>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+<script>
+    for (const button of document.querySelectorAll('[data-delete-dialog]')) {
+        const dialog = document.getElementById(button.dataset.deleteDialog);
+        button.addEventListener('click', () => dialog.showModal());
+    }
+</script>
+<div class="d-flex justify-content-center mt-3">
+    <a href="{{ url_for('create_set') }}" class="btn btn-primary d-inline-flex align-items-center gap-2">
+        <i class="bi bi-plus-lg"></i> Create New Set
+    </a>
+</div>
+{% else %}
+<p>You haven’t created any sets yet.</p>
+<a class="btn btn-primary" href="{{ url_for('create_set') }}">Create Set</a>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "layout.html" %}
+
+{% block title %}Artwise | {{ flashcard_set.title }}{% endblock %}
+
+{% block main_class %}container set-editor py-4 py-md-5{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/create-set.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/view-set.css') }}">
+
+{% endblock %}
+
+{% block main %}
+<header class="mb-4">
+    <h1>{{ flashcard_set.title }}</h1>
+    {% if flashcard_set.visibility == 'private' %}
+    <span class="badge rounded-pill bg-secondary fs-6 px-3 py-2 mb-2"><i class="bi bi-eye-slash me-2"></i>Private
+        Set</span>
+    {% endif %}
+    {% if flashcard_set.description %}
+    <p class="text-break">{{ flashcard_set.description }}</p>
+    {% endif %}
+</header>
+
+<h2 class="mb-3">Quiz Options</h2>
+<div class="d-flex flex-column flex-sm-row gap-1 mb-4">
+    <button type="button" id="open-flashcard-options" class="btn btn-lg btn-secondary flex-fill w-100">
+        <i class="bi bi-card-text me-2"></i>Flashcards
+    </button>
+    <a href="{{ url_for('map', set_id=set_id) }}" class="btn btn-lg btn-secondary flex-fill w-100">
+        <i class="bi bi-globe2 me-2"></i>Map
+    </a>
+    <a href="{{ url_for('match', set_id=set_id) }}" class="btn btn-lg btn-secondary flex-fill w-100">
+        <i class="bi bi-puzzle me-2"></i>Match
+    </a>
+</div>
+
+<dialog id="flashcard-options" class="flashcard-options border rounded-4 bg-body text-body p-3 p-sm-4 shadow">
+    <form method="get" action="{{ url_for('flashcards', set_id=set_id) }}">
+        <h2 id="flashcard-options-title" class="h4 mb-3">Configure flashcards</h2>
+        {% if setup_warning %}
+        <p class="alert alert-warning" role="alert" tabindex="-1">{{ setup_warning }}</p>
+        {% endif %}
+        <input type="hidden" name="front" value="">
+        <input type="hidden" name="back" value="">
+        <div class="row row-cols-1 row-cols-sm-2 g-3 mb-4">
+            {% for side, selected_fields in [('Front', front_fields), ('Back', back_fields)] %}
+            {% set side_name = side | lower %}
+            <div class="col">
+                <fieldset class="border rounded-3 p-3 h-100">
+                    <legend class="h5">{{ side }}</legend>
+                    {% for field, label in flashcard_fields.items() %}
+                    {% set option_id = 'flashcard-' ~ side_name ~ '-' ~ field %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="{{ option_id }}" name="{{ side_name }}"
+                            value="{{ field }}" {% if field in selected_fields %} checked{% endif %}>
+                        <label class="form-check-label" for="{{ option_id }}">{{ label }}</label>
+                    </div>
+                    {% endfor %}
+                </fieldset>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+            <button type="button" id="cancel-flashcard-options" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary">Confirm</button>
+        </div>
+    </form>
+</dialog>
+
+<div id="set-export-actions" class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-3">Cards <span class="small text-muted">({{ cards | length }})</span></h2>
+    <button type="button" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-2">
+        <i class="bi bi-upload"></i> Export cards
+    </button>
+</div>
+'
+<dialog id="set-export-dialog" class="flashcard-options border rounded-4 bg-body text-body p-3 p-sm-4 shadow">
+    <form method="dialog">
+        <h2 id="set-export-title" class="h5">Export cards as JSON</h2>
+        <label for="set-export-json" class="visually-hidden">Card JSON</label>
+        <div class="textarea-border form-control mb-3">
+            <div id="set-export-status" class="small text-body-secondary mb-1" role="status"></div>
+            <textarea id="set-export-json"
+                class="rounded-0 form-control font-monospace border-0 shadow-none p-0 bg-transparent" rows="12"
+                readonly></textarea>
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+            <button class="btn btn-secondary">Close</button>
+            <button id="set-export-copy" class="btn btn-primary" type="button" autofocus>Copy JSON</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Data for JavaScript to read -->
+<script id="set-export-data" type="application/json">{{ card_export | tojson }}</script>
+
+<div class="d-grid gap-3">
+    {% for card in cards %}
+    <article class="artwork-card artwork-card-fields p-3 p-md-4">
+        <div class="mb-3 mb-md-0">
+            <h2 class="h4 text-break">{{ card.work_name }}</h2>
+            {% if card.type %}
+            <p class="text-body-secondary text-break mb-0">{{ card.type | format_artwork_type }}</p>
+            {% endif %}
+            {% if card.has_upload or card.image_url %}
+            <div class="artwork-image-preview mt-3">
+                <img src="{{ url_for('card_image', set_id=set_id, card_id=card.id) if card.has_upload else card.image_url }}"
+                    alt="{{ card.work_name }}" loading="lazy" referrerpolicy="no-referrer">
+            </div>
+            {% endif %}
+        </div>
+        <div>
+            {% if card.date or card.artist or card.culture or card.material %}
+            <section class="artwork-card-section">
+                <h3 class="artwork-section-title">Details</h3>
+                <dl class="row mb-0">
+                    {% for key, label in [('date', 'Date'), ('artist', 'Artist'), ('culture', 'Culture'), ('material',
+                    'Material')] %}
+                    {% if card[key] %}
+                    <dt class="col-sm-4">{{ label }}</dt>
+                    <dd class="col-sm-8 text-break">{{ card[key] }}</dd>
+                    {% endif %}
+                    {% endfor %}
+                </dl>
+            </section>
+            {% endif %}
+            {% if card.latitude is not none %}
+            <section class="artwork-card-section">
+                <h3 class="artwork-section-title">Location</h3>
+                <p class="mb-0">{{ card.latitude }}, {{ card.longitude }}</p>
+            </section>
+            {% endif %}
+            {% if card.text %}
+            <section class="artwork-card-section">
+                <h3 class="artwork-section-title">Additional Information</h3>
+                <p class="mb-0 text-break artwork-card-text">{{ card.text }}</p>
+            </section>
+            {% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</div>
+<script src="{{ url_for('static', filename='js/view-set.js', v=2) }}" defer></script>
+{% endblock %}

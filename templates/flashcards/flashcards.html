@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Artwise | {{ flashcard_set.title }} Flashcards Quiz
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/flashcards.css', v=3) }}">
+{% endblock %}
+
+{% macro card_face(card, fields, side) %}
+{% set has_image = 'image' in fields %}
+{% set text_fields = fields | reject('equalto', 'image') | list %}
+<span class="flashcard-face flashcard-{{ side }}{% if has_image and text_fields %} flashcard-face-split{% endif %}">
+    {% if has_image %}
+    <img class="flashcard-image" src="{{ card['image'] }}" alt="Artwork for this flashcard" referrerpolicy="no-referrer"
+        loading="lazy">
+    {% endif %}
+    {% if text_fields %}
+    <span class="flashcard-details">
+        {% for field in text_fields %}
+        <span>
+            <span class="flashcard-field-label">{{ flashcard_fields[field] }}</span>
+            <span class="flashcard-field-value">{{ card[field] }}</span>
+        </span>
+        {% endfor %}
+    </span>
+    {% elif not has_image %}
+    <span class="small text-body-secondary">No fields selected for this side.</span>
+    {% endif %}
+</span>
+{% endmacro %}
+
+{% block main %}
+{% with quiz_mode="Flashcards" %}
+{% include "flashcards/quiz_banner.html" %}
+{% endwith %}
+
+{% if cards %}
+<div id="flashcardCarousel" class="carousel slide mx-auto">
+
+    <div class="carousel-inner" id="flashcardContainer">
+        {% for card in cards %}
+        <div class="carousel-item{% if loop.first %} active{% endif %}">
+            <button type="button" class="flashcard">
+                <span class="flashcard-inner">
+                    {{ card_face(card, front_fields, 'front') }}
+                    {{ card_face(card, back_fields, 'back') }}
+                </span>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Navigation -->
+    <div class="d-flex justify-content-center align-items-center gap-4 mt-3">
+
+        <button class="btn btn-sm btn-outline-secondary" type="button" aria-label="Previous flashcard"
+            data-bs-target="#flashcardCarousel" data-bs-slide="prev" {% if cards | length==1 %}disabled{% endif %}>
+            <i class="bi bi-arrow-left fs-5" aria-hidden="true"></i>
+        </button>
+
+        <span id="cardCounter" class="fs-5">1 / {{ cards | length }}</span>
+
+        <button class="btn btn-sm btn-outline-secondary" type="button" aria-label="Next flashcard"
+            data-bs-target="#flashcardCarousel" data-bs-slide="next" {% if cards | length==1 %}disabled{% endif %}>
+            <i class="bi bi-arrow-right fs-5" aria-hidden="true"></i>
+        </button>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/flashcards.js') }}" type="module"></script>
+{% else %}
+<h2 class="h4">No flashcards to study</h2>
+{% endif %}
+{% endblock %}

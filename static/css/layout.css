@@ -1,0 +1,36 @@
+html {
+    overscroll-behavior-y: none;
+}
+
+body {
+    background: #faf8f5;
+}
+
+html:has(.confirmation-dialog:modal) {
+    overflow: hidden;
+}
+
+.confirmation-dialog {
+    width: min(26rem, calc(100% - 2rem));
+    padding: 1.5rem;
+    border: 1px solid #e7ded5;
+    border-radius: .75rem;
+    color: var(--bs-body-color);
+    background: var(--bs-body-bg);
+    text-align: start;
+}
+
+.confirmation-dialog::backdrop {
+    background: rgb(45 36 32 / 50%);
+}
+
+.navbar .navbar-brand {
+    font-family: Georgia, serif;
+    font-weight: 700;
+}
+
+.email-tooltip {
+    --bs-tooltip-font-size: 0.75rem;
+    --bs-tooltip-padding-x: 0.4rem;
+    --bs-tooltip-padding-y: 0.2rem;
+}

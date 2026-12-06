@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+
+{% block title %}Artwise | {{ flashcard_set.title }} Matching Quiz{% endblock %}
+
+{% block main_class %}container-fluid px-3 px-lg-4 py-4{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/match.css', v=5) }}">
+{% endblock %}
+
+{% block main %}
+{% with quiz_mode="Matching" %}
+{% include "flashcards/quiz_banner.html" %}
+{% endwith %}
+
+<div id="match-round">
+    <p id="match-stats" class="match-clock text-center fw-semibold mb-3" hidden>
+        <span class="d-block text-body-secondary fs-5">Time Elapsed</span>
+        <span id="match-timer" class="display-6 fw-semibold">0.0</span>
+    </p>
+    <p id="match-status" class="mb-3 text-body-secondary" role="status">
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        Loading artwork images… (this might take a few seconds)
+    </p>
+
+    <div id="match-board" class="match-grid" data-set-id="{{ set_id }}" hidden>
+        {% for pair in pairs %}
+        <!--Front-->
+        <button class="match-tile" type="button" data-match-side="artwork" data-pair="{{ loop.index0 }}">
+            <img src="{{ pair.image }}" alt="Artwork {{ loop.index }}" referrerpolicy="no-referrer">
+        </button>
+        <!--Back-->
+        <button class="match-tile" type="button" data-match-side="title" data-pair="{{ loop.index0 }}">
+            {{ pair.work_name }}
+        </button>
+        {% endfor %}
+    </div>
+</div>
+
+<section id="match-results" class="card mx-auto text-center" style="max-width: 28rem" hidden>
+    <div class="card-body p-4">
+        <h2 id="match-results-title" class="h4" tabindex="-1">Final Time</h2>
+        <p id="match-final-time" class="match-clock fs-2 fw-semibold mb-2"></p>
+        <p id="match-best-time" class="text-body-secondary mb-4"></p>
+        {# If set is bigger than configured card limit then make play again serve a different subset of cards #}
+        {% if resample_on_replay %}
+        <a class="btn btn-primary" href="{{ url_for('match', set_id=set_id) }}">Play again</a>
+        {% else %}
+        <button id="match-replay" class="btn btn-primary" type="button">Play again</button>
+        {% endif %}
+    </div>
+</section>
+
+<!--Toast-->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="match-toast" class="toast text-bg-primary border-0" data-bs-delay="3000">
+        <div class="d-flex align-items-center">
+            <div id="match-toast-message" class="toast-body"></div>
+            <button type="button" class="btn-close btn-close-white flex-shrink-0 ms-auto me-2"
+                data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/match.js', v=8) }}" defer></script>
+{% endblock %}

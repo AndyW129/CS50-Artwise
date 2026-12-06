@@ -1,0 +1,4 @@
+.textarea-border:focus-within {
+    border-color: #e95420;
+    box-shadow: 0 0 0 0.25rem rgba(253, 126, 20, 0.25);
+}

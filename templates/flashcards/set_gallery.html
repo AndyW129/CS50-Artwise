@@ -1,0 +1,43 @@
+<section class="set-gallery">
+    {% if sets %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3 text-start">
+        {% for set in sets %}
+        <div class="col">
+            <article class="card h-100 text-break">
+                {% if set.image_card_id is not none %}
+                <div class="ratio ratio-16x9">
+                    <img class="card-img-top object-fit-contain bg-body-secondary"
+                        src="{{ url_for('card_image', set_id=set.id, card_id=set.image_card_id) if set.has_upload else set.image_url }}"
+                        alt="thumbnail" loading="lazy" referrerpolicy="no-referrer">
+                </div>
+                {% endif %}
+                <div class="card-body p-3 d-flex flex-column">
+                    <h2 class="card-title h4">{{ set.title }}</h2>
+                    {% if show_gallery_author | default(true) and set.author %}
+                    <p class="card-text small {% if set.description %}mb-0{% endif %}">
+                        Created by <a href="{{ url_for('user_profile', username=set.author) }}">{{ set.author }}</a>
+                    </p>
+                    {% endif %}
+                    {% if set.description %}
+                    <p class="card-text small text-body-secondary text-break">{{ set.description |
+                        truncate(120) }}</p>
+                    {% endif %}
+                    <p class="small text-body-secondary mt-auto mb-3">
+                        {{ set.card_count }} {{ 'flashcard' if set.card_count == 1 else 'flashcards' }}
+                    </p>
+                    <a class="btn btn-primary d-flex align-items-center gap-2 text-start w-50"
+                        href="{{ url_for('view_set', set_id=set.id) }}">
+                        <i class="bi bi-box-arrow-up-right"></i>
+                        Open Set
+                    </a>
+                </div>
+            </article>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="border rounded bg-body p-4">
+        {{ gallery_empty_state }}
+    </div>
+    {% endif %}
+</section>

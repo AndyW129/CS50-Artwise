@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Artwise | Register
+{% endblock %}
+
+{% block main %}
+
+<h1>Create an Account</h1>
+<p class="mb-5">Enter your details to get started.</p>
+
+<form action="{{ url_for('register') }}" method="post">
+    <div class="mx-auto" style="max-width: 14rem;">
+        <div class="mb-3 text-start">
+            <label for="username" class="form-label">Username</label>
+            <input required autocomplete="off" autofocus class="form-control" name="username" id="username" type="text"
+                value="{{ username | default('') }}">
+        </div>
+
+        <div class="mb-3 text-start">
+            <label for="email" class="form-label mb-0">Email</label>
+            <input required autocomplete="off" class="form-control" name="email" id="email" type="email"
+                value="{{ email | default('') }}">
+        </div>
+
+        <div class="mb-3 text-start">
+            <label for="pw" class="form-label">Password</label>
+            <div class="position-relative">
+                <input required autocomplete="off" class="form-control pe-5" name="password" type="password" id="pw">
+                <button type="button"
+                    class="bi bi-eye-slash fs-4 bg-transparent text-body border-0 p-0 position-absolute top-50 end-0 translate-middle-y me-3"
+                    data-box-id="pw" onclick="togglePassword(event)"></button>
+            </div>
+        </div>
+    </div>
+
+    {% if error %}
+    <p class="small text-danger-emphasis mb-3" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <button class="btn btn-primary" type="submit">Register</button>
+</form>
+{% endblock %}

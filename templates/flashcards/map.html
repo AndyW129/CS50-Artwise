@@ -1,0 +1,97 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Artwise | {{ flashcard_set.title }} Map Quiz
+{% endblock %}
+
+{% block main_class %}container py-4 py-md-5{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/map-quiz.css', v=1) }}">
+{% endblock %}
+
+{% block head %}
+<!--Map libraries-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@2.0.0/dist/MarkerCluster.Default.css">
+<script type="importmap">
+    {
+        "imports": {
+            "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.js",
+            "leaflet.markercluster": "https://cdn.jsdelivr.net/npm/leaflet.markercluster@2.0.0/dist/leaflet.markercluster.js"
+        }
+    }
+</script>
+{% endblock %}
+
+{% block main %}
+{% with quiz_mode="Map" %}
+{% include "flashcards/quiz_banner.html" %}
+{% endwith %}
+
+<div id="map-quiz" class="row g-3">
+    <!--Prompt/feedback panel-->
+    <div class="col-md-4 col-lg-3">
+        <div class="card mw-100 mx-auto ms-md-0" style="width: fit-content">
+            <div class="card-body p-4">
+                <p id="map-progress" class="small text-body-secondary mb-1"></p>
+                <p class="mb-3">Locate this work on the map.</p>
+                <div>
+                    <h2 id="map-work-name" class="h5 text-break mb-0" tabindex="-1"></h2>
+                </div>
+                <p id="map-feedback" class="fw-semibold mb-0" role="status"></p>
+                <div id="map-work-image"></div>
+            </div>
+        </div>
+    </div>
+
+    <!--Map container-->
+    <div class="col-md-8 col-lg-9">
+        <div id="map" class="rounded border" style="height: clamp(20rem, 55vh, 34rem)"></div>
+        <div class="text-center">
+            <button id="map-next" class="btn btn-primary btn mt-2" type="button" hidden>Continue</button>
+        </div>
+    </div>
+</div>
+
+<!--End screen-->
+<section id="map-results" class="card mx-auto text-center" style="max-width: 28rem" hidden>
+    <div class="card-body p-4">
+        <h2 id="map-results-title" class="h4" tabindex="-1">Your Score</h2>
+        <p id="map-score" class="fs-2 fw-semibold mb-4"></p>
+        <table class="table table-borderless table-sm align-middle text-start mb-4">
+            <caption class="visually-hidden">Answers by artwork</caption>
+            <thead class="visually-hidden">
+                <tr>
+                    <th scope="col">Artwork</th>
+                    <th scope="col">Result</th>
+                </tr>
+            </thead>
+            <tbody id="map-answer-rows"></tbody>
+        </table>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <button id="map-replay" class="btn btn-primary" type="button">Play again</button>
+        </div>
+    </div>
+</section>
+
+<!--End screen answer template-->
+<template id="map-answer-template">
+    <tr>
+        <th scope="row" class="fw-normal text-break"></th>
+        <td class="text-end">
+            <i class="bi"></i>
+            <span class="visually-hidden"></span>
+        </td>
+    </tr>
+</template>
+
+<!--Image prompt template-->
+<template id="map-image-template">
+    <img class=" img-fluid rounded object-fit-contain mt-3" style="max-height: 12rem" alt=""
+        referrerpolicy="no-referrer">
+</template>
+
+<script id="map-cards" type="application/json">{{ map_cards | tojson }}</script>
+<script type="module" src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,11 @@
+    .account-disclosure>summary {
+        cursor: pointer;
+    }
+
+    .account-disclosure>summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .account-disclosure[open]>summary .bi-chevron-down {
+        transform: rotate(180deg);
+    }

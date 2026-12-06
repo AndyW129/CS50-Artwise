@@ -1,0 +1,11 @@
+<!--Element reused by all 3 quiz modes-->
+<header class="d-grid align-items-center gap-2 mb-4"
+    style="grid-template-columns: minmax(4rem, 1fr) minmax(0, 4fr) minmax(4rem, 1fr)">
+    <div class="d-flex">
+        <a class="btn btn-outline-danger d-inline-flex align-items-center gap-1"
+            href="{{ url_for('view_set', set_id=set_id) }}">
+            <i class="bi bi-arrow-left"></i> Exit
+        </a>
+    </div>
+    <h1 class="h3 text-center text-break mb-0">{{ flashcard_set.title }} {{ quiz_mode }} Quiz</h1>
+</header>

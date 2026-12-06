@@ -1,0 +1,16 @@
+{# Reusable confirmation dialog macro (macros are jinja's equivalent of functions basically) #}
+{% macro confirmation_dialog(dialog_id, title, description, confirm_label, confirm_value='', action=none) %}
+<dialog id="{{ dialog_id }}" class="confirmation-dialog rounded-2" aria-labelledby="{{ dialog_id }}-title"
+    aria-describedby="{{ dialog_id }}-description">
+    <form {% if action %}method="post" action="{{ action }}" {% else %}method="dialog" {% endif %}>
+        {% if caller is defined %}{{ caller() }}{% endif %}
+        <h2 id="{{ dialog_id }}-title" class="h5">{{ title }}</h2>
+        <p id="{{ dialog_id }}-description" class="text-break">{{ description }}</p>
+        <div class="d-flex justify-content-end gap-2">
+            <button type="submit" class="btn btn-secondary" formmethod="dialog" value="cancel" autofocus>Cancel</button>
+            <button type="submit" class="btn btn-outline-danger" value="{{ confirm_value }}">{{ confirm_label
+                }}</button>
+        </div>
+    </form>
+</dialog>
+{% endmacro %}

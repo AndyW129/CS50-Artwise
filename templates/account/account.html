@@ -1,0 +1,147 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Artwise | Your Account
+{% endblock %}
+
+{% block main_class %}container py-4 py-md-5 text-start{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/account.css', v=2) }}">
+{% endblock %}
+
+{% block main %}
+{% set email_errors = get_flashed_messages(category_filter=['account_email_error']) %}
+{% set password_errors = get_flashed_messages(category_filter=['account_password_error']) %}
+<h1 class="mb-3">Your Account</h1>
+
+<ul class="list-group text-start" style="max-width: 40rem">
+    <li class="list-group-item p-3">
+        <h2 class="h5 mb-3">Account details</h2>
+        <dl class="row g-3 mb-0">
+            <div class="col-sm-6 col-md-3">
+                <dt class="small text-body-secondary">Username</dt>
+                <dd class="text-break mb-0">{{ user.username }}</dd>
+            </div>
+            <div class="col-sm-6 col-md-5">
+                <dt class="small text-body-secondary">Email</dt>
+                <dd class="text-break mb-0">{{ user.email }}</dd>
+            </div>
+            <div class="col-sm-6 col-md-4">
+                <dt class="small text-body-secondary">Member since</dt>
+                <dd class="mb-0 text-nowrap">{{ user.created_at | format_timestamp }}</dd>
+            </div>
+        </dl>
+    </li>
+
+    <li class="list-group-item p-3">
+        <h2 class="h5 mb-1">Sign-in settings</h2>
+        <details class="account-disclosure" {% if email_errors %}open{% endif %}>
+            <summary class="d-flex align-items-center gap-2 py-2">
+                <i class="bi bi-envelope text-body-secondary" aria-hidden="true"></i>
+                <span>Change email</span>
+                <i class="bi bi-chevron-down ms-auto small" aria-hidden="true"></i>
+            </summary>
+            <form class="pb-3" method="post" action="{{ url_for('account_settings') }}">
+                <input type="hidden" name="q" value="change_email">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label class="form-label" for="new-email">New email address</label>
+                <input class="form-control mb-3" id="new-email" name="email" type="email" autocomplete="email" {% if
+                    email_errors %}aria-invalid="true" aria-describedby="account-email-error" {% endif %} required>
+                {% if email_errors %}
+                <p class="small text-danger-emphasis mb-3" id="account-email-error" role="alert">{{ email_errors[-1] }}
+                </p>
+                {% endif %}
+                <button class="btn btn-sm btn-primary" type="submit">Save email</button>
+            </form>
+        </details>
+
+        <details class="account-disclosure" {% if password_errors %}open{% endif %}>
+            <summary class="d-flex align-items-center gap-2 pt-2">
+                <i class="bi bi-lock text-body-secondary" aria-hidden="true"></i>
+                <span>Change password</span>
+                <i class="bi bi-chevron-down ms-auto small" aria-hidden="true"></i>
+            </summary>
+            <form class="pt-2" method="post" action="{{ url_for('account_settings') }}">
+                <input type="hidden" name="q" value="change_password">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="current-password">Current password</label>
+                        <div class="position-relative">
+                            <input class="form-control pe-5" id="current-password" name="current_password"
+                                type="password" autocomplete="current-password" {% if password_errors
+                                %}aria-describedby="account-password-error" {% endif %} required>
+                            <button type="button"
+                                class="bi bi-eye-slash fs-4 bg-transparent text-body border-0 p-0 position-absolute top-50 end-0 translate-middle-y me-3"
+                                data-box-id="current-password" aria-controls="current-password"
+                                aria-label="Toggle current password visibility"
+                                onclick="togglePassword(event)"></button>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="new-password">New password</label>
+                        <div class="position-relative">
+                            <input class="form-control pe-5" id="new-password" name="new_password" type="password"
+                                autocomplete="new-password" {% if password_errors
+                                %}aria-describedby="account-password-error" {% endif %} required>
+                            <button type="button"
+                                class="bi bi-eye-slash fs-4 bg-transparent text-body border-0 p-0 position-absolute top-50 end-0 translate-middle-y me-3"
+                                data-box-id="new-password" aria-controls="new-password"
+                                aria-label="Toggle new password visibility" onclick="togglePassword(event)"></button>
+                        </div>
+                    </div>
+                </div>
+                {% if password_errors %}
+                <p class="small text-danger-emphasis mb-3" id="account-password-error" role="alert">{{
+                    password_errors[-1] }}</p>
+                {% endif %}
+                <button class="btn btn-sm btn-primary" type="submit">Change password</button>
+            </form>
+        </details>
+    </li>
+
+    <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 p-3">
+        <div>
+            <h2 class="h5 text-danger-emphasis mb-1">Delete account</h2>
+            <p class="small text-body-secondary mb-0">All your data and owned sets will be permanently deleted. This
+                action cannot be undone.</p>
+        </div>
+        <button class="btn btn-sm btn-danger" type="button" id="open-delete-account-dialog" aria-haspopup="dialog"
+            aria-controls="delete-account-dialog">Delete my account</button>
+    </li>
+</ul>
+
+{% set delete_confirmation = 'delete ' ~ user.username %}
+<dialog id="delete-account-dialog" class="confirmation-dialog rounded-2" aria-labelledby="delete-account-title"
+    aria-describedby="delete-account-description">
+    <form method="post" action="{{ url_for('account_settings') }}">
+        <input type="hidden" name="q" value="delete_account">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <h2 id="delete-account-title" class="h5">Are you sure?</h2>
+        <p id="delete-account-description">Deleting your account will also remove all your owned flashcard sets. This
+            action cannot be undone.</p>
+        <label class="form-label w-100 fw-bold mb-1" for="delete-account-confirm-message">
+            Type confirmation message (case-sensitive)
+        </label>
+        <code class="d-block p-2 bg-body-tertiary text-body rounded text-break mb-2">{{ delete_confirmation }}</code>
+        <input class="form-control mb-3" id="delete-account-confirm-message" name="confirm_message" type="text"
+            data-expected="{{ delete_confirmation }}" autocomplete="off" autocapitalize="none" spellcheck="false"
+            required>
+        <label class="form-label fw-bold" for="delete-account-password">Password</label>
+        <div class="position-relative mb-3">
+            <input class="form-control pe-5" id="delete-account-password" name="password" type="password"
+                autocomplete="current-password" required>
+            <button type="button"
+                class="bi bi-eye-slash fs-4 bg-transparent text-body border-0 p-0 position-absolute top-50 end-0 translate-middle-y me-3"
+                data-box-id="delete-account-password" aria-controls="delete-account-password"
+                aria-label="Toggle password visibility" onclick="togglePassword(event)"></button>
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+            <button class="btn btn-secondary" type="button" id="cancel-delete-account" autofocus>Cancel</button>
+            <button class="btn btn-outline-danger" type="submit" disabled>Delete account</button>
+        </div>
+    </form>
+</dialog>
+<script src="{{ url_for('static', filename='js/account.js', v=3) }}" defer></script>
+{% endblock %}

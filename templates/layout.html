@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="initial-scale=1, width=device-width">
+
+    <!-- http://getbootstrap.com/docs/5.3/ -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+
+    <link href="{{ url_for('static', filename='media/favicon.ico') }}" rel="icon">
+
+    <link href="{{ url_for('static', filename='css/theme.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/layout.css', v=3) }}" rel="stylesheet">
+    {% block styles %}{% endblock %}
+
+    <title>{% block title %}{% endblock %}</title>
+
+    <script>
+        // https://www.geeksforgeeks.org/bootstrap/how-to-toggle-password-visibility-in-forms-using-bootstrap-icons/
+        function togglePassword(event) {
+            let elem = event.currentTarget;
+            let password_box_id = elem.getAttribute("data-box-id")
+            let password_box = document.querySelector(`#${password_box_id}`)
+
+            // Toggle the type attribute using getAttribure() method
+            const type = password_box.getAttribute('type') === 'password' ? 'text' : 'password';
+            password_box.setAttribute('type', type);
+
+            // Toggle the eye and bi-eye icon
+            elem.classList.toggle("bi-eye");
+            elem.classList.toggle("bi-eye-slash");
+        }
+    </script>
+
+    {% block head %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+    <!--Navbar-->
+    <nav class="navbar navbar-expand-lg bg-primary sticky-top" data-bs-theme="dark">
+        <div class="container-fluid">
+            <!--Clickable branding to redirect to homepage-->
+            <a class="navbar-brand d-inline-flex align-items-center gap-1" href="{{ url_for('index') }}">
+                <img draggable="false" style="-webkit-user-drag: none; user-select: none;"
+                    src="{{ url_for('static', filename='media/logo.png') }}" alt="" height="32">
+                <span>Artwise</span>
+            </a>
+            <button class="navbar-toggler" data-bs-target="#navbar" data-bs-toggle="collapse" type="button">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbar">
+                {% if session.get('user_id') is not none %}
+
+                <ul class="navbar-nav me-auto mt-2">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('community_sets') }}">Community Sets</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('my_sets') }}">My Sets</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('create_set') }}">Create Set</a></li>
+                </ul>
+
+                <ul class="navbar-nav ms-auto mt-2">
+                    <li class="nav-item dropdown">
+                        <button class="nav-link dropdown-toggle d-inline-flex align-items-center gap-2"
+                            id="user-menu-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-fill" aria-hidden="true"></i>
+                            <span>{{ navbar_username or 'User menu' }}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" data-bs-theme="light"
+                            aria-labelledby="user-menu-toggle">
+                            <li><a class="dropdown-item" href="{{ url_for('my_profile') }}">Profile</a></li>
+                            <li><a class="dropdown-item" href="{{ request.script_root }}/account">Account settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{{ url_for('logout') }}">
+                                    <button class="dropdown-item" type="submit">Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+                {% else %}
+                <ul class="navbar-nav me-auto mt-2">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('community_sets') }}">Community Sets</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto mt-2">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('register') }}">Register</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Log In</a></li>
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!--Flashed alerts-->
+    <main class="{% block main_class %}container py-5 text-center{% endblock %}">
+        {% for category, message in get_flashed_messages(with_categories=True, category_filter=['warning', 'success'])
+        %}
+        <div class="alert alert-{{ category }} alert-dismissible">
+            <p class="mb-0" role="{{ 'alert' if category == 'warning' else 'status' }}">{{ message }}</p>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% block main %}{% endblock %}
+    </main>
+</body>
+
+</html>

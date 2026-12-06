@@ -1,0 +1,9 @@
+cs50
+cachelib
+Flask[dotenv]
+Flask-Session
+pytz
+requests
+SQLAlchemy
+sqlparse
+gunicorn

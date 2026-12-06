@@ -1,0 +1,13 @@
+    #map .marker-cluster {
+        background-color: rgba(40, 118, 185, .3);
+    }
+
+    #map .marker-cluster>div {
+        background-color: #2876b9;
+        color: #fff;
+        font-weight: 600;
+    }
+
+    #map-feedback:not(:empty) {
+        margin-top: .75rem;
+    }

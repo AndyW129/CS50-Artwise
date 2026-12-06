@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Artwise
+{% endblock %}
+
+{% block main_class %}d-flex flex-column text-center{% endblock %}
+
+{% block main %}
+<img class="img-fluid w-100 order-first pe-none" draggable=false
+    src="{{ url_for('static', filename='media/banner.png') }}" width="2160" height="480" alt="Home banner">
+
+<div class="container pt-4 pb-5">
+    <div class="text-start mb-5">
+        <h1>Welcome to Artwise</h1>
+        <h2 class="h5 text-body-secondary">The app for art history enthusiasts.</h2>
+        {% if session.get('user_id') is none %}
+        <p class="text-start mt-3"><a href="{{ url_for('login') }}">Login</a> or <a
+                href="{{ url_for('register') }}">register</a> to create
+            and manage your own sets!</p>
+        {% endif %}
+    </div>
+
+    {% if session.get('user_id') is none %}
+    <h2 class="text-start mb-4">Try your first set</h2>
+    {% else %}
+    <h2 class="text-start mb-4">Featured Sets</h2>
+    {% endif %}
+    {% set gallery_empty_state %}
+    <h2 class="h5">No Sets Found</h2>
+    <p class="mb-0 text-body-secondary">Public sets from Artwise will appear here.</p>
+    {% endset %}
+    {% include "flashcards/set_gallery.html" %}
+</div>
+{% endblock %}

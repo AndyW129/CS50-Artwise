@@ -1,0 +1,230 @@
+{% extends "layout.html" %}
+{% from "flashcards/confirmation_dialog.html" import confirmation_dialog %}
+
+{% block title %}
+Artwise | Create Set
+{% endblock %}
+
+{% block main_class %}container set-editor py-4 py-md-5{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/create-set.css', v=2) }}">
+{% endblock %}
+
+{% block main %}
+<form id="set-form" method="post" action="{{ url_for('create_set') }}" enctype="multipart/form-data"
+    data-draft-user="{{ session['user_id'] }}">
+    <!-- Set information-->
+    <header class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="mb-0">Create a new set</h1>
+            <button type="submit" id="create-set" class="btn btn-primary btn-lg">Create</button>
+        </div>
+        <p id="set-error" class="alert alert-danger" role="alert" tabindex="-1" hidden></p>
+        <div class="set-details">
+            <label for="set-name" class="form-label">Title</label>
+            <input type="text" id="set-name" name="title" class="form-control mb-3"
+                placeholder="Ex: 15th Century Renaissance Art" maxlength="{{ title_limit }}" required>
+            <label for="set-description" class="form-label">Description <span
+                    class="small text-muted">(Optional)</span></label>
+            <textarea id="set-description" name="description" class="form-control"
+                data-character-limit="{{ description_limit }}"></textarea>
+            <p id="set-description-count" class="form-text text-end mb-0">0 / {{ description_limit }} characters</p>
+            <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+                <div class="dropdown d-flex align-items-center gap-2">
+                    <span id="visibility-label" class="small">Visibility</span>
+                    <input type="hidden" name="visibility" value="public">
+                    <button type="button" id="visibility-toggle" class="btn btn-outline-primary btn-sm dropdown-toggle"
+                        data-bs-toggle="dropdown">Public</button>
+                    <ul class="dropdown-menu">
+                        <li><button type="button" class="dropdown-item active" data-visibility="public">Public</button>
+                        </li>
+                        <li><button type="button" class="dropdown-item" data-visibility="private">Private</button></li>
+                    </ul>
+                </div>
+                <div id="set-import-actions" class="d-flex flex-shrink-0 gap-2 ms-auto" role="group">
+                    <button type="button" id="reset-cards" class="btn btn-outline-danger btn-sm">Reset Draft</button>
+                    <button type="button" id="import-cards"
+                        class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-download"></i> Import cards
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Cards section -->
+    <section>
+        <div class="mb-3">
+            <h2 class="h4 mb-0">Art Flashcards <span class="small text-muted">(<span
+                        id="set-card-count">0</span>)</span></h2>
+            <p class="form-text mb-0">Each work needs a name and at least one other detail. It is recommended you
+                include a name and image for every work.</p>
+        </div>
+
+        <!-- Cards will be dynamically added here -->
+        <div id="set-cards" class="d-grid gap-3" data-location-url="{{ url_for('location_suggestions') }}"
+            data-location-resolve-url="{{ url_for('location_coordinates') }}"
+            data-suggestion-query-limit="{{ suggestion_query_limit }}"></div>
+
+        <div class="d-flex justify-content-center mt-3">
+            <button type="button" id="add-card" class="btn btn-primary d-inline-flex align-items-center gap-2">
+                <i class="bi bi-plus-lg"></i> Add card
+            </button>
+        </div>
+    </section>
+</form>
+
+<!--Toast-->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="set-toast" class="toast text-bg-primary border-0" data-bs-delay="3000">
+        <div class="d-flex align-items-center">
+            <div id="set-toast-message" class="toast-body"></div>
+            <button type="button" class="btn-close btn-close-white flex-shrink-0 ms-auto me-2"
+                data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+<!--Card import menu-->
+<dialog id="set-import-dialog" class="flashcard-options border rounded-4 bg-body text-body p-3 p-sm-4 shadow">
+    <form method="dialog">
+        <h2 id="set-import-title" class="h5">Import cards</h2>
+        <p id="set-import-help" class="small text-body-secondary">Imported cards are added to the current draft.</p>
+        <label for="set-import-json" class="form-label">Paste JSON data</label>
+        <textarea id="set-import-json" class="form-control font-monospace mb-3" rows="10" spellcheck="false" required
+            autofocus></textarea>
+        <p id="set-import-error" class="text-danger-emphasis small" role="alert" hidden></p>
+        <div class="d-flex justify-content-end gap-2">
+            <button class="btn btn-secondary" value="cancel" formnovalidate>Cancel</button>
+            <button id="set-import-load" class="btn btn-primary" value="load">Import Cards</button>
+        </div>
+    </form>
+</dialog>
+
+<!--Draft reset confirmation-->
+{{ confirmation_dialog('reset-dialog', 'Reset draft?',
+'This clears the saved draft, including the set details, cards, and images.', 'Reset Draft', confirm_value='reset') }}
+
+<!--Template for creating a new card for the set-->
+<template id="artwork-card-template">
+    <article class="artwork-card">
+        <div class="artwork-card-header d-flex align-items-center justify-content-between gap-3 px-3 py-3">
+            <h3 class="h5 mb-0 px-2 py-2 text-body-secondary" data-card-number></h3>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-remove-card>Delete Card</button>
+        </div>
+
+        <div class="artwork-card-fields">
+            <div class="artwork-card-identity p-3 p-md-4">
+                <legend class="artwork-section-title">Identity</legend>
+                <div class="mb-3">
+                    <label for="work-name" class="form-label">Name of work</label>
+                    <input type="text" id="work-name" name="work_name" class="form-control" required>
+                </div>
+                <div>
+                    <label for="work-type" class="form-label">Type</label>
+                    <select id="work-type" name="type" class="form-select">
+                        <option value="" selected>Unspecified</option>
+                        <option value="painting">Painting</option>
+                        <option value="sculpture">Sculpture</option>
+                        <option value="site">Site</option>
+                        <option value="object">Object</option>
+                        <option value="collage">Collage</option>
+                        <option value="mural">Mural</option>
+                        <option value="print">Print</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <div class="mt-2" data-custom-type-panel hidden>
+                        <label for="work-custom-type" class="form-label">Custom type</label>
+                        <input type="text" id="work-custom-type" name="custom_type" class="form-control" disabled>
+                    </div>
+                </div>
+
+                <fieldset class="mt-4">
+                    <legend class="form-label fs-6">Image</legend>
+                    <div class="btn-group btn-group-sm mb-2">
+                        <input type="radio" id="image-source-file" name="image_source" class="btn-check" value="file"
+                            data-image-source checked>
+                        <label class="btn btn-outline-primary" for="image-source-file">Upload file</label>
+                        <input type="radio" id="image-source-link" name="image_source" class="btn-check" value="link"
+                            data-image-source>
+                        <label class="btn btn-outline-primary" for="image-source-link">Image link</label>
+                    </div>
+                    <div data-image-upload>
+                        <label for="image-file" class="form-label small mb-1">Image file</label>
+                        <div class="d-flex gap-2">
+                            <input type="file" id="image-file" name="image_file" class="form-control" accept="image/*"
+                                style="min-width: 0">
+                            <button type="button" class="btn btn-outline-danger flex-shrink-0" data-clear-image-file
+                                title="Remove image attachment" hidden>
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div data-image-link hidden>
+                        <label for="image-url" class="form-label small mb-1">Image URL</label>
+                        <input type="url" id="image-url" name="image_url" class="form-control"
+                            placeholder="https://example.com/artwork.jpg" disabled>
+                    </div>
+                    <!-- Preview of the uploaded or linked image -->
+                    <div class="artwork-image-preview mt-3" data-image-preview hidden>
+                        <img alt="Artwork preview" referrerpolicy="no-referrer">
+                    </div>
+                    <!-- Error message for image upload/link validation -->
+                    <div class="artwork-image-error small text-danger-emphasis" data-image-error></div>
+                </fieldset>
+            </div>
+
+            <div class="p-3 p-md-4">
+                <fieldset class="artwork-card-section">
+                    <legend class="artwork-section-title">Details</legend>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label for="work-date" class="form-label">Date</label>
+                            <input type="text" id="work-date" name="date" class="form-control">
+                        </div>
+                        {% for field in ('artist', 'culture', 'material') %}
+                        <div class="col-sm-6">
+                            <label for="work-{{ field }}" class="form-label">{{ field | capitalize }}</label>
+                            <div class="position-relative">
+                                <input type="text" id="work-{{ field }}" name="{{ field }}" class="form-control"
+                                    data-suggestion-url="{{ url_for(field ~ '_suggestions') }}" autocomplete="off"
+                                    role="combobox" aria-autocomplete="list" aria-expanded="false">
+                                <ul class="field-suggestions" role="listbox"
+                                    aria-label="{{ field | capitalize }} suggestions" hidden></ul>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <div class="artwork-card-section">
+                    <label for="work-location" class="artwork-section-title">Location</label>
+                    <div class="position-relative">
+                        <input type="text" id="work-location" name="location" class="form-control" data-location
+                            maxlength="{{ location_query_limit }}" autocomplete="off" role="combobox">
+                        <ul class="field-suggestions" role="listbox" data-location-list hidden></ul>
+                    </div>
+                    <div class="form-text">
+                        Geocoding provided by
+                        <a target="_blank" rel="noopener"
+                            class="text-body-secondary fw-semibold text-nowrap link-underline link-underline-opacity-0 link-underline-opacity-100-hover"
+                            href="https://photon.komoot.io/">Photon<i class="bi bi-box-arrow-up-right small ms-1"
+                                aria-hidden="true"></i></a>
+                    </div>
+                    <div class="small text-danger-emphasis" data-location-status></div>
+                </div>
+
+                <div class="artwork-card-section">
+                    <label for="work-text" class="artwork-section-title">Additional Information</label>
+                    <textarea id="work-text" name="text" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+        </div>
+    </article>
+</template>
+
+<script id="set-import-config" type="application/json">{{ import_config | tojson }}</script>
+<!--Cache busting-->
+<script src="{{ url_for('static', filename='js/create-set.js', v=7) }}" type="module"></script>
+{% endblock %}
