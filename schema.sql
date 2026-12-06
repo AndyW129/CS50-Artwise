@@ -16,7 +16,6 @@ CREATE TABLE users (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-
 -- Table of flashcard sets (does not include the actual flashcards)
 CREATE TABLE flashcard_sets (
     id INTEGER PRIMARY KEY,
