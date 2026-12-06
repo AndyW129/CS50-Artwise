@@ -28,7 +28,7 @@ Everything in this project should be pre-configured/set-up. The app contacts API
 
 ## Running
 1. Make sure everything is properly setup (see Setup)
-2. Start the application with `python3 -m flask --app app run --port 9700` then open the URL that appears or navigate to <http://127.0.0.1:9700>. You should be taken to the homepage of the website that says "Welcome to Artwise"
+2. Start the application with `flask run` then open the URL that appears. You should be taken to the homepage of the website that says "Welcome to Artwise"
 
 ## Using
 Artwise is meant to be intuitive and user-friendly. Below is a brief walkthrough of its core features.
