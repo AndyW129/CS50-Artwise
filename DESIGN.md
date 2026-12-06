@@ -50,6 +50,8 @@ I chose to make the three quiz modes run entirely on the clientside after the ca
 I chose to store images directly in the flashcards table, associated with an existing flashcard. When I was first developing the set system this seemed the most simple approach. The tradeoff to this is that if someone wants to create a set with the same images those images need to be duplicated in the database. If there was a central images table which stored all media then images could be reused.
 
 # A Challenge
+A challenge you overcame. Describe at least one bug or problem that took real effort to solve: what the symptom was, how you figured out its cause, and how you fixed it.
+
 
 # Looking Back
 I am pretty happy with how the project turned out. If I were to start over, however, I would probably be more intentional with the structure from the beginning, such as giving images a dedicated table. If I had more time I would have added more social features, such as users being able to like and comment on other sets and being able to have more control over your profile, such as a bio and profile picture.

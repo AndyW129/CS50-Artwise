@@ -36,7 +36,7 @@ Artwise is meant to be intuitive and user-friendly. Below is a walkthrough of it
 Click the Artwise branding in the top-left corner of the page to get to the homepage. The homepage contains some sets to get you started. On a production app these sets would be specially curated, high quality sets.
 
 ### Community Sets
-Allows you to browse all publically created sets created by anyone. The quality of these sets would not be guaranteed, unlike the homepage sets.
+Allows you to browse all publicly created sets created by anyone. The quality of these sets would not be guaranteed, unlike the homepage sets.
 
 ### Profile Pages
 You can click a user's name to get to their profile. Here you can see a list of all their public sets and their join date.
@@ -49,7 +49,7 @@ Allows you to create a new set. A set must have a valid name and at least one ca
 
 **Additional notes**
 - If you are using an image link for a work image make sure the link is a valid image, not merely a webpage containing an image. (example: https://i.imgur.com/hEFcNDm.jpeg)
-- The location uses a geocoding API to allow you to search places (try Paris, or Harvard) and will autofill those coordinates for you. The API does have strict limits, so location autofill is not guarenteed to always work.
+- The location uses a geocoding API to allow you to search places (try Paris, or Harvard) and will autofill those coordinates for you. The API does have strict limits, so location autofill is not guaranteed to always work.
 - The artist, material, and culture field will autosuggest queries based on what you type.
 
 ### Importing/Exporting Sets
